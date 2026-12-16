@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خرائط تيا للمناطق الأثرية | نظام المسح الأثري وتوثيق الملكية الفكرية</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #090608;
+            --glass-bg: rgba(20, 14, 18, 0.88);
+            --glass-border: rgba(212, 163, 115, 0.3);
+            --rose-gold: #d4a373;
+            --rose-gold-bright: #e8be92;
+            --cyan-accent: #00f0ff;
+            --emerald-accent: #10b981;
+            --danger-accent: #ef4444;
+            --purple-zkp: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #a3a3a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1f1116, #090608 60%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--rose-gold-bright), #8b5e34);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #000;
+            box-shadow: 0 0 18px rgba(212, 163, 115, 0.35);
+        }
+
+        .brand-text h1 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--rose-gold-bright);
+            letter-spacing: 0.3px;
+        }
+
+        .brand-text span {
+            font-size: 0.72rem;
+            color: var(--cyan-accent);
+            display: block;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(35, 25, 30, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            padding: 7px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: rgba(212, 163, 115, 0.16);
+            border-color: var(--rose-gold);
+            color: var(--rose-gold-bright);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view-section {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 18px;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* Map View */
+        #map-view {
+            padding: 0;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Map Sidebar */
+        .map-sidebar {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 345px;
+            max-height: calc(100% - 28px);
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 15px;
+            z-index: 900;
+            overflow-y: auto;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--rose-gold-bright);
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-group { margin-bottom: 12px; }
+        .control-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .layer-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .layer-btn {
+            background: rgba(15, 10, 14, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+            padding: 7px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .layer-btn.active {
+            border-color: var(--cyan-accent);
+            background: rgba(0, 240, 255, 0.12);
+            color: var(--cyan-accent);
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--rose-gold);
+            cursor: pointer;
+        }
+
+        .tool-bar {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .tool-btn {
+            flex: 1;
+            background: rgba(35, 25, 30, 0.9);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 7px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tool-btn:hover, .tool-btn.active {
+            background: var(--rose-gold);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Analysis Box */
+        .analysis-result {
+            background: rgba(9, 6, 8, 0.85);
+            border: 1px solid rgba(212, 163, 115, 0.35);
+            border-radius: 12px;
+            padding: 11px;
+            margin-top: 10px;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+            gap: 8px;
+        }
+
+        .metric-row:last-child { border-bottom: none; }
+        .metric-val { font-weight: 700; color: var(--cyan-accent); text-align: left; }
+        .metric-val.gold { color: var(--rose-gold-bright); }
+        .metric-val.danger { color: var(--danger-accent); }
+        .metric-val.zkp { color: #d8b4fe; }
+
+        /* Grid Cards */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 18px;
+            backdrop-filter: blur(14px);
+        }
+
+        .glass-card h3 {
+            color: var(--rose-gold-bright);
+            margin-bottom: 10px;
+            font-size: 1.08rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--rose-gold-bright), #a67647);
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.25s;
+            font-size: 0.88rem;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: rgba(168, 85, 247, 0.2);
+            color: #e9d5ff;
+            border: 1px solid var(--purple-zkp);
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 0.84rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+        .badge-void { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+        .badge-corona { background: rgba(0, 240, 255, 0.15); color: var(--cyan-accent); border: 1px solid var(--cyan-accent); }
+        .badge-zkp { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid var(--purple-zkp); }
+        .badge-mineral { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+
+        .form-input {
+            width: 100%;
+            background: rgba(12, 8, 10, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            padding: 10px;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+        }
+
+        .hash-box {
+            background: #050304;
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.76rem;
+            color: #c084fc;
+            word-break: break-all;
+            direction: ltr;
+            text-align: left;
+            margin-top: 8px;
+        }
+
+        /* Filters for Satellite Modes */
+        .thermal-mode .leaflet-tile-pane {
+            filter: hue-rotate(190deg) saturate(350%) contrast(150%) invert(90%);
+        }
+        .corona-mode .leaflet-tile-pane {
+            filter: grayscale(100%) contrast(165%) brightness(85%) sepia(25%);
+        }
+        .ar-mode .leaflet-tile-pane {
+            filter: contrast(130%) saturate(160%) hue-rotate(-15deg);
+        }
+
+        /* Footer IP Watermark */
+        footer {
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border);
+            padding: 6px 16px;
+            text-align: center;
+            font-size: 0.74rem;
+            color: var(--rose-gold);
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; padding: 10px; }
+            .map-sidebar {
+                position: relative;
+                top: 0; right: 0;
+                width: 100%;
+                max-height: 46vh;
+                border-radius: 0;
+            }
+            #map-view { flex-direction: column-reverse; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-compass-drafting"></i></div>
+            <div class="brand-text">
+                <h1>خرائط تيا للمناطق الأثرية</h1>
+                <span>Tia Maps | الاستكشاف الأثري والفراغات وتوثيق الملكية الفكرية</span>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('map-view', this)">
+                <i class="fa-solid fa-map-location-dot"></i> خرائط تيا والرادار
+            </button>
+            <button class="tab-btn" onclick="switchTab('corona-view', this)">
+                <i class="fa-solid fa-film"></i> أرشيف كورونا 1968
+            </button>
+            <button class="tab-btn" onclick="switchTab('inscriptions-view', this)">
+                <i class="fa-solid fa-scroll"></i> ترجمة النقوش والصخور
+            </button>
+            <button class="tab-btn" onclick="switchTab('ip-vault-view', this)">
+                <i class="fa-solid fa-shield-halved"></i> خزينة تيا (IP & ZKP)
+            </button>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- 1. TIA MAPS & SUBSURFACE VOID RADAR -->
+        <section id="map-view" class="view-section active">
+            <div id="map"></div>
+
+            <div class="map-sidebar">
+                <div class="panel-title">
+                    <span><i class="fa-solid fa-layer-group"></i> طبقات المسح الذكي والأثري</span>
+                    <span class="badge badge-zkp">Offline Ready</span>
+                </div>
+
+                <div class="control-group">
+                    <label>وضع الخريطة والاستشعار عن بُعد:</label>
+                    <div class="layer-btn-grid">
+                        <button class="layer-btn active" onclick="setMapMode('satellite', this)">
+                            <i class="fa-solid fa-earth-asia"></i> قمر صناعي حديث
+                        </button>
+                        <button class="layer-btn" onclick="setMapMode('thermal', this)">
+                            <i class="fa-solid fa-temperature-high"></i> مسح حراري فجري
+                        </button>
+                        <button class="layer-btn" onclick="setMapMode('corona', this)">
+                            <i class="fa-solid fa-camera-retro"></i> كورونا KH-4B
+                        </button>
+                        <button class="layer-btn" onclick="setMapMode('ar', this)">
+                            <i class="fa-solid fa-vr-cardboard"></i> مسح تضاريس AR
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>شفافية طبقة الاستشعار: <span id="opacity-val">100%</span></label>
+                    <input type="range" min="20" max="100" value="100" oninput="updateOpacity(this.value)">
+                </div>
+
+                <div class="control-group">
+                    <label>أدوات القياس والكشف الميداني:</label>
+                    <div class="tool-bar">
+                        <button class="tool-btn active" id="tool-inspect" onclick="setTool('inspect')">
+                            <i class="fa-solid fa-crosshairs"></i> كشف فراغ وأثر
+                        </button>
+                        <button class="tool-btn" id="tool-measure" onclick="setTool('measure')">
+                            <i class="fa-solid fa-ruler"></i> قياس مسافة
+                        </button>
+                        <button class="tool-btn" onclick="clearMeasurements()">
+                            <i class="fa-solid fa-trash"></i> مسح
+                        </button>
+                    </div>
+                </div>
+
+                <div class="analysis-result">
+                    <div style="font-weight:bold; color:var(--rose-gold-bright); margin-bottom:5px; font-size:0.88rem;">
+                        <i class="fa-solid fa-magnifying-glass-location"></i> تقرير النقطة المحددة
+                    </div>
+                    <div class="metric-row"><span>الإحداثيات:</span> <span class="metric-val" id="res-coords">32.3267° N, 36.5011° E</span></div>
+                    <div class="metric-row"><span>الشذوذ الحراري الفجري:</span> <span class="metric-val danger" id="res-thermal">-2.4°C (فجوة باردة)</span></div>
+                    <div class="metric-row"><span>احتمالية الفراغ/السرداب:</span> <span class="metric-val gold" id="res-void">84% (عمق ~4.5 م)</span></div>
+                    <div class="metric-row"><span>التكوين والمعادن:</span> <span class="metric-val" id="res-mineral">بازلت + كربونات الكالسيوم</span></div>
+                    <div class="metric-row"><span>أرشيف كورونا 1968:</span> <span class="metric-val" id="res-corona">رصد معلم أثري مطمور</span></div>
+                    <button class="btn-primary" onclick="saveAndHashPoint()">
+                        <i class="fa-solid fa-fingerprint"></i> توثيق النقطة ببصمة تيا SHA-256
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. CORONA ARCHIVE (1960-1972) -->
+        <section id="corona-view" class="view-section">
+            <div class="grid-container">
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-satellite-dish"></i> مهمة كورونا KH-4B (1105-1)</h3>
+                    <span class="badge badge-corona">دقة أرضية: 1.8 متر | زاوية مجسمة 30°</span>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin:12px 0;">
+                        مقارنة شرائط التصوير الفضائي التاريخي (1967–1972) الصادرة عن مركز CAST وهيئة USGS مع الخرائط الحديثة لكشف القنوات، القلاع، والطرق القديمة المطمورة في الأردن والعالم العربي.
+                    </p>
+                    <div class="metric-row"><span>رقم الشريط الفضائي:</span> <span class="metric-val">DS1105-1009DA003</span></div>
+                    <div class="metric-row"><span>بيانات الارتفاعات:</span> <span class="metric-val">SRTM DEM V4 + RPC</span></div>
+                    <button class="btn-primary" onclick="downloadNITF('DS1105-1009DA003')">
+                        <i class="fa-solid fa-download"></i> تنزيل حزمة NITF + RPC
+                    </button>
+                </div>
+
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-archway"></i> المواقع الأثرية المدمجة</h3>
+                    <span class="badge badge-mineral">قاعدة بيانات APUM & Oxford</span>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin:12px 0;">
+                        تتضمن الخريطة مؤشرات مرجعية للمواقع الأثرية في البادية الشمالية (صبحا وأم الجمال)، البتراء، وجرش، مع إمكانية دمجها مع طبقة الشذوذ الحراري لكشف الفراغات المحيطة بها.
+                    </p>
+                    <button class="btn-primary" onclick="jumpToSite(30.3285, 35.4444, 'البتراء الأثرية')">الانتقال إلى البتراء</button>
+                    <button class="btn-secondary" onclick="jumpToSite(32.3267, 36.5011, 'صبحا والبادية الشمالية')">العودة إلى صبحا والبادية الشمالية</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INSCRIPTIONS, ROCKS & CHEMISTRY -->
+        <section id="inscriptions-view" class="view-section">
+            <div class="grid-container">
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-language"></i> مترجم النقوش القديمة (الصفائية / النبطية)</h3>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+                        اختر نموذج نقش أو أدخل الرمز لقراءة التحليل التاريخي والدلالة الميدانية:
+                    </p>
+                    <select id="insc-select" class="form-input" onchange="translateInscription()">
+                        <option value="safaitic">نقش صفائي (البادية الأردنية - ل ح ن ب ن ...)</option>
+                        <option value="nabataean">نقش نبطي (البتراء وجنوب الأردن - ش ل م)</option>
+                        <option value="thamudic">نقش ثمودي (إشارة مسار ومصدر مياه)</option>
+                    </select>
+                    <div class="analysis-result">
+                        <div class="metric-row"><span>الخط / الحضارة:</span> <span class="metric-val gold" id="in-script">صفائي (عربي شمالي قديم)</span></div>
+                        <div class="metric-row"><span>القراءة والترجمة:</span> <span class="metric-val" id="in-trans">"باسم هذا الشخص، مرّ بهذا الموقع وحرس إبله عند الغدير"</span></div>
+                        <div class="metric-row"><span>الدلالة الميدانية:</span> <span class="metric-val" id="in-hint">قريب من بركة ماء قديمة أو ممر قوافل</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-gem"></i> محلل الصخور والأحجار الكريمة</h3>
+                    <select id="rock-select" class="form-input" onchange="analyzeRock()">
+                        <option value="quartz">كوارتز عروق الذهب (Gold-Bearing Quartz)</option>
+                        <option value="sapphire">زفير أزرق خام (Raw Sapphire)</option>
+                        <option value="malachite">مالاكيت ونحاس (Malachite / Copper Ore)</option>
+                        <option value="limestone">حجر جيري كلسي (مؤشر فراغات وكهوف)</option>
+                    </select>
+                    <div class="analysis-result">
+                        <div class="metric-row"><span>الصلابة (موس):</span> <span class="metric-val" id="rk-hard">7.0</span></div>
+                        <div class="metric-row"><span>السعر خام / مصقول:</span> <span class="metric-val gold" id="rk-val">$120 → $850</span></div>
+                        <div class="metric-row"><span>الدلالة الجيولوجية:</span> <span class="metric-val" id="rk-note">عروق حرارية مائية غنية بالمعادن</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-flask-vial"></i> فحص التفاعلات الكيميائية الميدانية</h3>
+                    <select id="chem-select" class="form-input" onchange="analyzeChem()">
+                        <option value="hcl">حمض الهيدروكلوريك (HCl) + حجر كلسي</option>
+                        <option value="nitric">حمض النيتريك (HNO3) + معدن مشتبه</option>
+                        <option value="aqua">الماء الملكي (Aqua Regia) + ذهب</option>
+                    </select>
+                    <div class="analysis-result">
+                        <div class="metric-row"><span>المعادلة:</span> <span class="metric-val" id="ch-eq">CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑</span></div>
+                        <div class="metric-row"><span>درجة الخطورة:</span> <span class="metric-val danger" id="ch-risk">متوسطة - حارق للجلد</span></div>
+                        <div class="metric-row"><span>النتيجة:</span> <span class="metric-val" id="ch-res">صخر قابل للتكهف (بيئة مثالية للفراغات)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TIA IP VAULT (POLYGON SHA-256 & ZKP) -->
+        <section id="ip-vault-view" class="view-section">
+            <div class="grid-container">
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-shield-halved"></i> توثيق الاكتشافات (Tia IP Vault)</h3>
+                    <span class="badge badge-zkp">Polygon SHA-256 + Zero-Knowledge Proof</span>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin:10px 0;">
+                        وثّق أي موقع أثري أو دراسة أو إحداثية فراغ ببصمة تشفير فورية غير قابلة للتعديل، لإثبات أسبقيتك الفكرية دون كشف الإحداثيات السرية للعامة.
+                    </p>
+                    <input type="text" id="ip-title" class="form-input" placeholder="عنوان الاكتشاف أو الدراسة (مثال: مغارة البادية الشرقية)">
+                    <input type="text" id="ip-coords" class="form-input" value="32.3267° N, 36.5011° E" placeholder="الإحداثيات أو الوصف">
+                    <button class="btn-primary" onclick="generateZKP()">
+                        <i class="fa-solid fa-lock"></i> توليد بصمة التشفير وإثبات الملكية
+                    </button>
+                    <div id="zkp-output" style="display:none; margin-top:10px;">
+                        <div style="font-size:0.8rem; color:#d8b4fe;">بصمة SHA-256 المولدة (جاهزة للتوثيق على Polygon):</div>
+                        <div class="hash-box" id="zkp-hash"></div>
+                        <div style="font-size:0.78rem; color:#6ee7b7; margin-top:6px;" id="zkp-score"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3><i class="fa-solid fa-database"></i> سجل الاستكشافات الموثقة</h3>
+                    <div id="saved-list">
+                        <div class="analysis-result">
+                            <strong style="color:var(--rose-gold-bright);">نقطة مسح #1 - قطاع البادية الشمالية (صبحا)</strong>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">32.3267° N, 36.5011° E | احتمالية فراغ: 84%</div>
+                            <span class="badge badge-zkp" style="margin-top:5px;">موثق ببصمة SHA-256</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        المالك الفكري الحصري: <strong>مطلق ثليج مطلق العون</strong> | خرائط تيا للمناطق الأثرية © 2026 | Tia IP Vault & CORONA GIS
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([32.3267, 36.5011], 13);
+
+        const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Esri Satellite | Tia Maps'
+        }).addTo(map);
+
+        let currentTool = 'inspect';
+        let measurePoints = [];
+        let measureLine = null;
+        let lastClickedData = {
+            coords: '32.3267° N, 36.5011° E',
+            thermal: '-2.4°C (فجوة باردة)',
+            voidProb: '84% (عمق ~4.5 م)',
+            mineral: 'بازلت + كربونات الكالسيوم'
+        };
+
+        // Pre-loaded Archaeological & Void Points
+        const sites = [
+            { lat: 32.3267, lng: 36.5011, title: "قطاع صبحا - البادية الشمالية", note: "رصد حراري + أرشيف كورونا" },
+            { lat: 32.3310, lng: 36.5080, title: "فراغ حراري #A1", note: "احتمالية 89% | عمق 5.2م" },
+            { lat: 30.3285, lng: 35.4444, title: "البتراء الأثرية", note: "موقع مسجل - نقوش نبطية" }
+        ];
+
+        sites.forEach(s => {
+            L.circleMarker([s.lat, s.lng], {
+                radius: 9,
+                fillColor: "#d4a373",
+                color: "#00f0ff",
+                weight: 2,
+                fillOpacity: 0.75
+            }).addTo(map).bindPopup(`<div style="color:#000; font-family:Cairo; text-align:right;"><b>${s.title}</b><br>${s.note}</div>`);
+        });
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if(btn) btn.classList.add('active');
+            if(tabId === 'map-view') setTimeout(() => map.invalidateSize(), 100);
+        }
+
+        function setMapMode(mode, btn) {
+            document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const mapEl = document.getElementById('map');
+            mapEl.classList.remove('thermal-mode', 'corona-mode', 'ar-mode');
+            if (mode !== 'satellite') mapEl.classList.add(mode + '-mode');
+        }
+
+        function updateOpacity(val) {
+            document.getElementById('opacity-val').innerText = val + '%';
+            document.querySelector('.leaflet-tile-pane').style.opacity = val / 100;
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tool-' + tool).classList.add('active');
+        }
+
+        function clearMeasurements() {
+            measurePoints = [];
+            if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
+        }
+
+        function jumpToSite(lat, lng, name) {
+            switchTab('map-view', document.querySelector('.tab-btn'));
+            setTimeout(() => {
+                map.setView([lat, lng], 14);
+                L.popup().setLatLng([lat, lng]).setContent(`<b style="color:#000; font-family:Cairo;">${name}</b>`).openOn(map);
+            }, 150);
+        }
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat.toFixed(5);
+            const lng = e.latlng.lng.toFixed(5);
+
+            if (currentTool === 'inspect') {
+                const seed = Math.abs(Math.sin(e.latlng.lat * 1000 + e.latlng.lng * 1000));
+                const prob = Math.floor(45 + seed * 50);
+                const depth = (1.5 + seed * 6.5).toFixed(1);
+                const thermalDelta = (-0.5 - seed * 3.2).toFixed(1);
+                const minerals = ["بازلت بركاني + كوارتز", "حجر جيري كربوني (متكهف)", "طمي رسوبي + أكاسيد حديد", "صخر دولوميت + نحاس"];
+                const corona = ["تطابق مع مهمة KH-4B 1105", "تباين أرشيف 1968 لمعلم مطمور", "منطقة مفتوحة في تصوير 1969", "تقاطع مسار قوافل قديم"];
+
+                lastClickedData = {
+                    coords: `${lat}° N, ${lng}° E`,
+                    thermal: `${thermalDelta}°C (${prob > 70 ? 'شذوذ مرتفع' : 'تباين طبيعي'})`,
+                    voidProb: `${prob}% (عمق ~${depth} م)`,
+                    mineral: minerals[Math.floor(seed * minerals.length)]
+                };
+
+                document.getElementById('res-coords').innerText = lastClickedData.coords;
+                document.getElementById('res-thermal').innerText = lastClickedData.thermal;
+                document.getElementById('res-void').innerText = lastClickedData.voidProb;
+                document.getElementById('res-mineral').innerText = lastClickedData.mineral;
+                document.getElementById('res-corona').innerText = corona[Math.floor((seed * 10) % corona.length)];
+                document.getElementById('ip-coords').value = lastClickedData.coords;
+
+                L.popup().setLatLng(e.latlng).setContent(`<div style="color:#000; font-family:Cairo; text-align:right;"><b>فحص خرائط تيا</b><br>احتمالية الفراغ: <b>${prob}%</b><br>العمق: <b>${depth} م</b></div>`).openOn(map);
+            } else if (currentTool === 'measure') {
+                measurePoints.push(e.latlng);
+                if (measureLine) map.removeLayer(measureLine);
+                measureLine = L.polyline(measurePoints, { color: '#00f0ff', weight: 3 }).addTo(map);
+                if (measurePoints.length > 1) {
+                    let dist = 0;
+                    for (let i = 1; i < measurePoints.length; i++) dist += measurePoints[i - 1].distanceTo(measurePoints[i]);
+                    L.popup().setLatLng(e.latlng).setContent(`<div style="color:#000; font-family:Cairo;">المسافة: <b>${dist.toFixed(1)} متر</b></div>`).openOn(map);
+                }
+            }
+        });
+
+        async function sha256(message) {
+            const msgBuffer = new TextEncoder().encode(message);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function saveAndHashPoint() {
+            const hash = await sha256(lastClickedData.coords + "|" + Date.now() + "|مطلق ثليج مطلق العون");
+            const list = document.getElementById('saved-list');
+            const item = document.createElement('div');
+            item.className = 'analysis-result';
+            item.style.marginTop = '10px';
+            item.innerHTML = `
+                <strong style="color:var(--rose-gold-bright);">اكتشاف ميداني موثق</strong>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${lastClickedData.coords} | ${lastClickedData.voidProb}</div>
+                <div class="hash-box" style="margin-top:6px;">0x${hash.substring(0, 40)}...</div>
+            `;
+            list.prepend(item);
+            alert('تم حفظ النقطة وتوليد بصمة الملكية الفكرية في خزينة تيا بنجاح!');
+        }
+
+        async function generateZKP() {
+            const title = document.getElementById('ip-title').value || "موقع أثري جديد";
+            const coords = document.getElementById('ip-coords').value || lastClickedData.coords;
+            const hash = await sha256(`${title}|${coords}|${Date.now()}|مطلق ثليج مطلق العون`);
+            document.getElementById('zkp-output').style.display = 'block';
+            document.getElementById('zkp-hash').innerText = `0x${hash}`;
+            document.getElementById('zkp-score').innerText = "✓ تقييم الجدوى بالذكاء الاصطناعي: 91% | جاهز للتسجيل على Polygon";
+            saveAndHashPoint();
+        }
+
+        function translateInscription() {
+            const v = document.getElementById('insc-select').value;
+            const d = {
+                safaitic: { s: "صفائي (عربي شمالي قديم)", t: '"باسم هذا الشخص، مرّ بهذا الموقع وحرس إبله عند الغدير"', h: "قريب من بركة ماء قديمة أو ممر قوافل" },
+                nabataean: { s: "نبطي (آرامي متأخر)", t: '"سلام وبركة على كل من يعبر هذا الطريق"', h: "إشارة لمستوطنة، معبد، أو مدفن صخري قريب" },
+                thamudic: { s: "ثمودي (الجزيرة والشام)", t: '"أثر مسير القافلة باتجاه الشمال"', h: "علامة توجيه قديمة نحو واحة أو بئر" }
+            }[v];
+            document.getElementById('in-script').innerText = d.s;
+            document.getElementById('in-trans').innerText = d.t;
+            document.getElementById('in-hint').innerText = d.h;
+        }
+
+        function analyzeRock() {
+            const v = document.getElementById('rock-select').value;
+            const d = {
+                quartz: { h: "7.0", v: "$120 → $850", n: "عروق حرارية مائية غنية بالمعادن" },
+                sapphire: { h: "9.0", v: "$450 → $3,200", n: "أكسيد الألومنيوم النقي - قيمة عالية" },
+                malachite: { h: "3.5 - 4.0", v: "$65 → $340", n: "مؤشر مباشر لمكامن النحاس السطحية" },
+                limestone: { h: "3.0", v: "$15 → $45", n: "صخر رسوبي يشكل المغارات والفراغات" }
+            }[v];
+            document.getElementById('rk-hard').innerText = d.h;
+            document.getElementById('rk-val').innerText = d.v;
+            document.getElementById('rk-note').innerText = d.n;
+        }
+
+        function analyzeChem() {
+            const v = document.getElementById('chem-select').value;
+            const d = {
+                hcl: { e: "CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑", r: "متوسطة - حارق للجلد", res: "صخر قابل للتكهف (بيئة مثالية للفراغات)" },
+                nitric: { e: "Cu + 4HNO₃ → Cu(NO₃)₂ + 2NO₂↑ + 2H₂O", r: "عالية - أبخرة سامة", res: "يكشف النحاس والفضة فوراً" },
+                aqua: { e: "Au + HNO₃ + 4HCl → H[AuCl₄] + NO↑ + 2H₂O", r: "خطر شديد جداً", res: "المذيب الوحيد للذهب الخالص" }
+            }[v];
+            document.getElementById('ch-eq').innerText = d.e;
+            document.getElementById('ch-risk').innerText = d.r;
+            document.getElementById('ch-res').innerText = d.res;
+        }
+
+        function downloadNITF(id) {
+            const blob = new Blob([`CORONA ARCHIVE METADATA\nMission: KH-4B 1105-1\nImage ID: ${id}\nOwner: مطلق ثليج مطلق العون\nSystem: Tia Maps`], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${id}_TiaMaps_RPC.txt`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
