@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>خرائط تيا للمناطق الأثرية | صبحا والأردن</title>
+    <title>خرائط تيا للمناطق الأثرية | استكشاف صبحا والأردن</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --bg-dark: #090608;
-            --glass-bg: rgba(20, 14, 18, 0.92);
-            --glass-border: rgba(212, 163, 115, 0.32);
+            --glass-bg: rgba(20, 14, 18, 0.94);
+            --glass-border: rgba(212, 163, 115, 0.34);
             --rose-gold: #d4a373;
             --rose-gold-bright: #e8be92;
             --cyan-accent: #00f0ff;
-            --muted-bg: rgba(255, 255, 255, 0.04);
+            --muted-bg: rgba(255, 255, 255, 0.05);
             --text-main: #f8fafc;
             --text-muted: #a3a3a3;
         }
@@ -39,7 +39,7 @@
             background: var(--glass-bg);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--glass-border);
-            padding: 12px 20px;
+            padding: 12px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -84,18 +84,18 @@
 
         .tab-btn {
             background: var(--muted-bg);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             color: var(--text-muted);
-            padding: 8px 14px;
+            padding: 8px 13px;
             border-radius: 9px;
             cursor: pointer;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             transition: 0.2s;
         }
 
         .tab-btn.active, .tab-btn:hover {
-            background: rgba(212, 163, 115, 0.16);
+            background: rgba(212, 163, 115, 0.18);
             border-color: var(--rose-gold);
             color: var(--rose-gold-bright);
         }
@@ -115,7 +115,7 @@
         }
 
         #map-view {
-            height: calc(100vh - 102px);
+            height: calc(100vh - 98px);
             position: relative;
         }
 
@@ -123,25 +123,26 @@
             width: 100%;
             height: 100%;
             z-index: 1;
+            background: #120d10;
         }
 
         .sidebar {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            width: 360px;
-            max-height: calc(100% - 28px);
+            top: 12px;
+            right: 12px;
+            width: 365px;
+            max-height: calc(100% - 24px);
             background: var(--glass-bg);
             backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
             border-radius: 14px;
-            padding: 15px;
+            padding: 14px;
             z-index: 900;
             overflow-y: auto;
         }
 
         .section-title {
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 800;
             color: var(--rose-gold-bright);
             margin-bottom: 10px;
@@ -149,21 +150,44 @@
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
+        .quick-places {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .place-chip {
+            background: rgba(212, 163, 115, 0.1);
+            border: 1px solid rgba(212, 163, 115, 0.32);
+            color: var(--rose-gold-bright);
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: right;
+        }
+
+        .place-chip:hover {
+            background: rgba(212, 163, 115, 0.24);
+        }
+
         .notice-box {
             background: rgba(0, 240, 255, 0.07);
             border: 1px solid rgba(0, 240, 255, 0.25);
             border-radius: 10px;
-            padding: 10px;
-            font-size: 0.78rem;
+            padding: 9px 10px;
+            font-size: 0.77rem;
             color: #cbd5e1;
-            margin-bottom: 12px;
-            line-height: 1.6;
+            margin-bottom: 10px;
+            line-height: 1.55;
         }
 
         .btn-row {
             display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
+            gap: 7px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
         }
 
@@ -172,10 +196,10 @@
             background: var(--muted-bg);
             border: 1px solid rgba(255, 255, 255, 0.14);
             color: var(--text-main);
-            padding: 8px;
+            padding: 7px 8px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
         }
 
@@ -186,24 +210,24 @@
         }
 
         .form-group {
-            margin-bottom: 10px;
+            margin-bottom: 9px;
         }
 
         .form-group label {
             display: block;
-            font-size: 0.78rem;
+            font-size: 0.77rem;
             color: var(--text-muted);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
 
         .form-control {
             width: 100%;
-            background: rgba(10, 7, 9, 0.9);
+            background: rgba(10, 7, 9, 0.92);
             border: 1px solid rgba(255, 255, 255, 0.16);
             color: var(--text-main);
-            padding: 8px 10px;
+            padding: 7px 10px;
             border-radius: 8px;
-            font-size: 0.84rem;
+            font-size: 0.83rem;
         }
 
         .btn-primary {
@@ -211,12 +235,12 @@
             background: linear-gradient(135deg, var(--rose-gold-bright), #a67647);
             color: #000;
             border: none;
-            padding: 10px;
+            padding: 9px 12px;
             border-radius: 9px;
             font-weight: 800;
             cursor: pointer;
-            font-size: 0.86rem;
-            margin-top: 6px;
+            font-size: 0.85rem;
+            margin-top: 5px;
             text-decoration: none;
             display: inline-block;
             text-align: center;
@@ -227,12 +251,12 @@
             background: transparent;
             color: var(--rose-gold-bright);
             border: 1px solid var(--rose-gold);
-            padding: 9px;
+            padding: 8px 12px;
             border-radius: 9px;
             font-weight: 700;
             cursor: pointer;
-            font-size: 0.84rem;
-            margin-top: 8px;
+            font-size: 0.83rem;
+            margin-top: 7px;
             text-decoration: none;
             display: inline-block;
             text-align: center;
@@ -272,7 +296,7 @@
         }
 
         .record-item {
-            background: rgba(9, 6, 8, 0.75);
+            background: rgba(9, 6, 8, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 10px;
             padding: 12px;
@@ -338,18 +362,18 @@
             <div class="brand-icon"><i class="fa-solid fa-map-pin"></i></div>
             <div class="brand-text">
                 <h1>خرائط تيا للمناطق الأثرية</h1>
-                <span>صبحا — البادية الشمالية | سجل رصد جغرافي وأرشيف كورونا</span>
+                <span>جاهز للاستكشاف — صبحا والأردن وأرشيف كورونا</span>
             </div>
         </div>
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('map-view', this)">
-                <i class="fa-solid fa-earth-asia"></i> الخريطة والقياس
+                <i class="fa-solid fa-earth-asia"></i> الخريطة والاستكشاف
             </button>
             <button class="tab-btn" onclick="switchTab('corona-view', this)">
                 <i class="fa-solid fa-satellite-dish"></i> أرشيف كورونا
             </button>
             <button class="tab-btn" onclick="switchTab('records-view', this)">
-                <i class="fa-solid fa-database"></i> سجل الرصد الميداني (<span id="records-count">0</span>)
+                <i class="fa-solid fa-database"></i> سجل الرصد (<span id="records-count">0</span>)
             </button>
             <button class="tab-btn" onclick="switchTab('vault-view', this)">
                 <i class="fa-solid fa-fingerprint"></i> توثيق SHA-256
@@ -364,9 +388,30 @@
         <section id="map-view" class="view-section active">
             <div id="map"></div>
             <aside class="sidebar">
-                <div class="section-title">التقاط الإحداثيات والقياس الميداني — صبحا</div>
+                <div class="section-title">انتقال واستكشاف سريع — صبحا والأردن</div>
+
+                <div class="quick-places">
+                    <button class="place-chip" onclick="focusPlace(32.3267, 36.5011, 13, 'صبحا — البادية الشمالية')">
+                        <i class="fa-solid fa-crosshairs"></i> صبحا
+                    </button>
+                    <button class="place-chip" onclick="focusPlace(32.3306, 36.3678, 14, 'أم الجمال')">
+                        <i class="fa-solid fa-crosshairs"></i> أم الجمال
+                    </button>
+                    <button class="place-chip" onclick="focusPlace(32.2808, 35.8992, 14, 'جرش')">
+                        <i class="fa-solid fa-crosshairs"></i> جرش
+                    </button>
+                    <button class="place-chip" onclick="focusPlace(30.3285, 35.4444, 14, 'البتراء')">
+                        <i class="fa-solid fa-crosshairs"></i> البتراء
+                    </button>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-tool active" id="layer-sat" onclick="setBaseLayer('sat')">قمر صناعي</button>
+                    <button class="btn-tool" id="layer-osm" onclick="setBaseLayer('osm')">خريطة تفصيلية</button>
+                </div>
+
                 <div class="notice-box">
-                    التمركز الافتراضي على <strong>صبحا</strong> (محافظة المفرق، الأردن) مع نقاط مرجعية أردنية حقيقية. لا يولّد البرنامج نسب فراغات أو أعماقاً أو قراءات حرارية افتراضية.
+                    انقر على أي مكان في الخريطة لالتقاط إحداثياته، أو استخدم قياس المسافة، وسجّل فقط القياسات والملاحظات الفعلية التي ترصدها.
                 </div>
 
                 <div class="btn-row">
@@ -390,7 +435,7 @@
                     </div>
                     <div class="form-group">
                         <label>اسم الموقع أو وصف النقطة</label>
-                        <input type="text" id="site-input" class="form-control" placeholder="مثال: نقطة رصد ميداني - صبحا" required>
+                        <input type="text" id="site-input" class="form-control" placeholder="مثال: نقطة استكشاف - صبحا" required>
                     </div>
                     <div class="form-group">
                         <label>قراءة حرارة مقاسة فعلياً (°C أو ΔT) — اختياري</label>
@@ -398,20 +443,20 @@
                     </div>
                     <div class="form-group">
                         <label>ملاحظات الرصد أو العينة أو النقش</label>
-                        <textarea id="notes-input" class="form-control" rows="2" placeholder="اكتب ما تم رصده فعلياً في الميدان..."></textarea>
+                        <textarea id="notes-input" class="form-control" rows="2" placeholder="اكتب ما تم رصده فعلياً..."></textarea>
                     </div>
                     <button type="submit" class="btn-primary">
-                        <i class="fa-solid fa-floppy-disk"></i> حفظ في السجل الميداني
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ في السجل
                     </button>
                 </form>
 
-                <div class="form-group" style="margin-top:14px;">
-                    <label>استيراد نقاط إضافية من ملف (GeoJSON أو CSV)</label>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>استيراد نقاط من ملف (GeoJSON أو CSV)</label>
                     <input type="file" id="data-file-input" class="form-control" accept=".geojson,.json,.csv" onchange="importDataFile(event)">
                 </div>
 
                 <button class="btn-outline" onclick="resetJordanSample()">
-                    <i class="fa-solid fa-rotate"></i> استعادة نموذج صبحا ومواقع الأردن
+                    <i class="fa-solid fa-rotate"></i> إعادة تحميل نقاط صبحا والأردن
                 </button>
             </aside>
         </section>
@@ -444,7 +489,7 @@
         <section id="records-view" class="view-section">
             <div class="panel-page">
                 <div class="card">
-                    <h2>السجل الميداني — صبحا ومواقع الأردن المرجعية</h2>
+                    <h2>سجل الرصد — صبحا ومواقع الأردن المرجعية</h2>
                     <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
                         يضم السجل نقطة صبحا ونقاطاً مرجعية حقيقية في الأردن بالإضافة إلى أي نقاط أو قياسات تضيفها أو تستوردها بنفسك، مع إمكانية التصدير بصيغة JSON.
                     </p>
@@ -501,4 +546,361 @@
                     <div class="record-item">
                         <strong>الضوابط العلمية للمسح الحراري الجيوفيزيائي</strong>
                         <p style="color:var(--text-muted); margin-top:4px;">
-                            تعتمد قياسات الأشعة تحت الحمراء الحرارية (TIR) على مقارنة فرق الحرارة (ΔT) والتوقيت (مثل فترة ما قبل الفجر لتقليل أثر التسخ
+                            تعتمد قياسات الأشعة تحت الحمراء الحرارية (TIR) على مقارنة فرق الحرارة (ΔT) والتوقيت (مثل فترة ما قبل الفجر لتقليل أثر التسخين الشمسي المباشر) ومعايرة الانبعاثية (Emissivity)، ولا تُغني عن الفحص الميداني والجيوفيزيائي المباشر.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        المالك الفكري الحصري: <strong>مطلق ثليج مطلق العون</strong> | خرائط تيا للمناطق الأثرية — صبحا
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const STORAGE_KEY = 'tia_sabha_explore_records_v2';
+        const SABHA_CENTER = [32.3267, 36.5011];
+        const JORDAN_SAMPLE_RECORDS = [
+            {
+                id: 1001,
+                coords: '32.32670, 36.50110',
+                site: 'صبحا — البادية الشمالية (الأردن)',
+                temp: 'غير مُدخلة (بانتظار قياس ميداني)',
+                notes: 'نقطة مرجعية حقيقية في منطقة صبحا بمحافظة المفرق.',
+                createdAt: 'نموذج مرجعي — صبحا / الأردن'
+            },
+            {
+                id: 1002,
+                coords: '32.33060, 36.36780',
+                site: 'أم الجمال — موقع أثري (الأردن)',
+                temp: 'غير مُدخلة (بانتظار قياس ميداني)',
+                notes: 'إحداثيات جغرافية حقيقية لموقع أم الجمال الأثري في شمال الأردن.',
+                createdAt: 'نموذج مرجعي — الأردن'
+            },
+            {
+                id: 1003,
+                coords: '32.28080, 35.89920',
+                site: 'جرش — المدينة الأثرية (الأردن)',
+                temp: 'غير مُدخلة (بانتظار قياس ميداني)',
+                notes: 'إحداثيات جغرافية حقيقية لموقع جرش الأثري في الأردن.',
+                createdAt: 'نموذج مرجعي — الأردن'
+            },
+            {
+                id: 1004,
+                coords: '30.32850, 35.44440',
+                site: 'البتراء — جنوب الأردن',
+                temp: 'غير مُدخلة (بانتظار قياس ميداني)',
+                notes: 'إحداثيات جغرافية حقيقية لموقع البتراء في جنوب الأردن.',
+                createdAt: 'نموذج مرجعي — الأردن'
+            }
+        ];
+
+        const map = L.map('map').setView(SABHA_CENTER, 12);
+
+        const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Esri Satellite'
+        });
+
+        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: 'OpenStreetMap'
+        });
+
+        let activeBaseLayer = satLayer.addTo(map);
+        satLayer.on('tileerror', function() {
+            if (activeBaseLayer === satLayer) {
+                setBaseLayer('osm');
+            }
+        });
+
+        function setBaseLayer(type) {
+            if (activeBaseLayer) map.removeLayer(activeBaseLayer);
+            if (type === 'osm') {
+                activeBaseLayer = osmLayer.addTo(map);
+                document.getElementById('layer-osm').classList.add('active');
+                document.getElementById('layer-sat').classList.remove('active');
+            } else {
+                activeBaseLayer = satLayer.addTo(map);
+                document.getElementById('layer-sat').classList.add('active');
+                document.getElementById('layer-osm').classList.remove('active');
+            }
+        }
+
+        function focusPlace(lat, lng, zoom, label) {
+            switchTab('map-view', document.querySelector('.tab-btn'));
+            map.setView([lat, lng], zoom);
+            document.getElementById('coords-input').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            if (activeMarker) map.removeLayer(activeMarker);
+            activeMarker = L.marker([lat, lng]).addTo(map)
+                .bindPopup(`<strong>${escapeHtml(label)}</strong><br>${lat.toFixed(5)}, ${lng.toFixed(5)}`).openPopup();
+        }
+
+        let currentMode = 'pin';
+        let activeMarker = null;
+        let measurePts = [];
+        let measurePolyline = null;
+        let savedMarkersLayer = L.layerGroup().addTo(map);
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (tabId === 'map-view') {
+                setTimeout(() => map.invalidateSize(), 120);
+            }
+            if (tabId === 'records-view') {
+                renderRecords();
+            }
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('mode-pin').classList.toggle('active', mode === 'pin');
+            document.getElementById('mode-measure').classList.toggle('active', mode === 'measure');
+        }
+
+        function clearMeasure() {
+            measurePts = [];
+            if (measurePolyline) {
+                map.removeLayer(measurePolyline);
+                measurePolyline = null;
+            }
+            const box = document.getElementById('measure-output');
+            box.style.display = 'none';
+            box.textContent = '';
+        }
+
+        map.on('click', function(e) {
+            const lat = e.latlng.lat.toFixed(5);
+            const lng = e.latlng.lng.toFixed(5);
+
+            if (currentMode === 'pin') {
+                document.getElementById('coords-input').value = `${lat}, ${lng}`;
+                if (activeMarker) map.removeLayer(activeMarker);
+                activeMarker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map)
+                    .bindPopup(`الإحداثيات: ${lat}, ${lng}`).openPopup();
+            } else if (currentMode === 'measure') {
+                measurePts.push(e.latlng);
+                if (measurePolyline) map.removeLayer(measurePolyline);
+                measurePolyline = L.polyline(measurePts, { color: '#00f0ff', weight: 3 }).addTo(map);
+
+                let totalMeters = 0;
+                for (let i = 1; i < measurePts.length; i++) {
+                    totalMeters += measurePts[i - 1].distanceTo(measurePts[i]);
+                }
+                const box = document.getElementById('measure-output');
+                box.style.display = 'block';
+                box.textContent = `عدد النقاط: ${measurePts.length} | المسافة المقاسة: ${totalMeters.toFixed(1)} م (${(totalMeters / 1000).toFixed(3)} كم)`;
+            }
+        });
+
+        function getRecords() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(JORDAN_SAMPLE_RECORDS));
+                return [...JORDAN_SAMPLE_RECORDS];
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(JORDAN_SAMPLE_RECORDS));
+                    return [...JORDAN_SAMPLE_RECORDS];
+                }
+                return parsed;
+            } catch {
+                return [...JORDAN_SAMPLE_RECORDS];
+            }
+        }
+
+        function setRecords(records) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            document.getElementById('records-count').textContent = records.length;
+            redrawSavedMarkers(records);
+        }
+
+        function resetJordanSample() {
+            setRecords([...JORDAN_SAMPLE_RECORDS]);
+            map.setView(SABHA_CENTER, 12);
+            renderRecords();
+            alert('تم تحميل نقاط صبحا ومواقع الأردن المرجعية على الخريطة.');
+        }
+
+        function redrawSavedMarkers(records) {
+            savedMarkersLayer.clearLayers();
+            records.forEach(rec => {
+                const parts = (rec.coords || '').split(',').map(s => parseFloat(s.trim()));
+                if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+                    const marker = L.circleMarker([parts[0], parts[1]], {
+                        radius: 7,
+                        color: '#e8be92',
+                        fillColor: '#d4a373',
+                        fillOpacity: 0.9,
+                        weight: 2
+                    }).addTo(savedMarkersLayer).bindPopup(`<strong>${escapeHtml(rec.site)}</strong><br>${escapeHtml(rec.coords)}`);
+
+                    marker.on('click', function() {
+                        document.getElementById('coords-input').value = rec.coords;
+                        document.getElementById('site-input').value = rec.site;
+                    });
+                }
+            });
+        }
+
+        function saveFieldRecord(event) {
+            event.preventDefault();
+            const coords = document.getElementById('coords-input').value.trim();
+            const site = document.getElementById('site-input').value.trim();
+            const temp = document.getElementById('temp-input').value.trim();
+            const notes = document.getElementById('notes-input').value.trim();
+
+            const records = getRecords();
+            records.unshift({
+                id: Date.now(),
+                coords,
+                site,
+                temp: temp || 'غير مُدخلة',
+                notes: notes || 'بدون ملاحظات إضافية',
+                createdAt: new Date().toLocaleString('ar-JO')
+            });
+            setRecords(records);
+
+            document.getElementById('site-input').value = '';
+            document.getElementById('temp-input').value = '';
+            document.getElementById('notes-input').value = '';
+            alert('تم حفظ السجل بنجاح.');
+        }
+
+        function importDataFile(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const raw = String(e.target.result || '');
+                const imported = [];
+                try {
+                    const parsed = JSON.parse(raw);
+                    const features = Array.isArray(parsed.features) ? parsed.features : [];
+                    features.forEach((f, idx) => {
+                        const g = f.geometry || {};
+                        const coordsArr = Array.isArray(g.coordinates) ? g.coordinates : null;
+                        if (g.type === 'Point' && coordsArr && coordsArr.length >= 2) {
+                            const lng = Number(coordsArr[0]);
+                            const lat = Number(coordsArr[1]);
+                            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                                const props = f.properties || {};
+                                imported.push({
+                                    id: Date.now() + idx,
+                                    coords: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                                    site: props.name || props.title || `نقطة مستوردة #${idx + 1}`,
+                                    temp: props.temp || 'مستورد من ملف GeoJSON',
+                                    notes: props.notes || props.description || file.name,
+                                    createdAt: new Date().toLocaleString('ar-JO')
+                                });
+                            }
+                        }
+                    });
+                } catch {
+                    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    lines.forEach((line, idx) => {
+                        const cols = line.split(',').map(c => c.trim());
+                        const lat = parseFloat(cols[0]);
+                        const lng = parseFloat(cols[1]);
+                        if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                            imported.push({
+                                id: Date.now() + idx,
+                                coords: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                                site: cols[2] || `نقطة CSV #${idx + 1}`,
+                                temp: cols[3] || 'غير مُدخلة',
+                                notes: cols[4] || file.name,
+                                createdAt: new Date().toLocaleString('ar-JO')
+                            });
+                        }
+                    });
+                }
+
+                if (!imported.length) {
+                    alert('لم يتم العثور على إحداثيات صالحة في الملف. استخدم CSV بصيغة (lat,lng,name,temp,notes) أو GeoJSON Point.');
+                    event.target.value = '';
+                    return;
+                }
+
+                const records = [...imported, ...getRecords()];
+                setRecords(records);
+                alert(`تم استيراد ${imported.length} نقطة وعرضها على الخريطة.`);
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function renderRecords() {
+            const records = getRecords();
+            const container = document.getElementById('records-container');
+            container.innerHTML = records.map(r => `
+                <div class="record-item">
+                    <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                        <strong style="color:var(--rose-gold-bright);">${escapeHtml(r.site)}</strong>
+                        <span style="color:var(--text-muted); font-size:0.76rem;">${escapeHtml(r.createdAt)}</span>
+                    </div>
+                    <div style="margin-top:6px;">الإحداثيات: <strong>${escapeHtml(r.coords)}</strong></div>
+                    <div>قراءة الحرارة / البيانات: <strong>${escapeHtml(r.temp)}</strong></div>
+                    <div style="color:var(--text-muted); margin-top:4px;">${escapeHtml(r.notes)}</div>
+                </div>
+            `).join('');
+        }
+
+        function exportRecordsJSON() {
+            const records = getRecords();
+            const payload = {
+                owner: 'مطلق ثليج مطلق العون',
+                application: 'خرائط تيا للمناطق الأثرية',
+                exportedAt: new Date().toISOString(),
+                records
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'tia-sabha-jordan-records.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAllRecords() {
+            if (!confirm('هل تريد تفريغ السجلات الحالية واستعادة النقاط المرجعية للأردن؟')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            setRecords(getRecords());
+            renderRecords();
+        }
+
+        async function createRealHash() {
+            const text = document.getElementById('hash-text').value.trim();
+            if (!text) {
+                alert('يرجى إدخال نص أو بيانات أولاً.');
+                return;
+            }
+            const timestamp = new Date().toISOString();
+            const canonicalPayload = `Owner: مطلق ثليج مطلق العون | Timestamp: ${timestamp} | Data: ${text}`;
+            const buf = new TextEncoder().encode(canonicalPayload);
+            const digest = await crypto.subtle.digest('SHA-256', buf);
+            const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+            document.getElementById('hash-result').style.display = 'block';
+            document.getElementById('hash-meta').textContent = `المالك الفكري: مطلق ثليج مطلق العون | وقت التوليد: ${timestamp}`;
+            document.getElementById('hash-value').textContent = hex;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        setRecords(getRecords());
+        setTimeout(() => map.invalidateSize(), 150);
+    </script>
+</body>
+</html>
