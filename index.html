@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>خرائط تيا للمناطق الأثرية | استكشاف صبحا والأردن</title>
+    <title>خرائط تيا للمناطق الأثرية | TIA MAPS</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --bg-dark: #090608;
-            --glass-bg: rgba(20, 14, 18, 0.94);
+            --glass-bg: rgba(20, 14, 18, 0.92);
             --glass-border: rgba(212, 163, 115, 0.34);
             --rose-gold: #d4a373;
             --rose-gold-bright: #e8be92;
             --cyan-accent: #00f0ff;
-            --muted-bg: rgba(255, 255, 255, 0.05);
+            --muted-bg: rgba(255, 255, 255, 0.04);
             --text-main: #f8fafc;
             --text-muted: #a3a3a3;
         }
@@ -39,7 +39,7 @@
             background: var(--glass-bg);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--glass-border);
-            padding: 12px 18px;
+            padding: 12px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -86,7 +86,7 @@
             background: var(--muted-bg);
             border: 1px solid rgba(255, 255, 255, 0.12);
             color: var(--text-muted);
-            padding: 8px 13px;
+            padding: 8px 14px;
             border-radius: 9px;
             cursor: pointer;
             font-weight: 700;
@@ -362,12 +362,12 @@
             <div class="brand-icon"><i class="fa-solid fa-map-pin"></i></div>
             <div class="brand-text">
                 <h1>خرائط تيا للمناطق الأثرية</h1>
-                <span>جاهز للاستكشاف — صبحا والأردن وأرشيف كورونا</span>
+                <span>صبحا والأردن | سجل رصد جغرافي وأرشيف كورونا وتوثيق رقمي</span>
             </div>
         </div>
         <div class="nav-tabs">
             <button class="tab-btn active" onclick="switchTab('map-view', this)">
-                <i class="fa-solid fa-earth-asia"></i> الخريطة والاستكشاف
+                <i class="fa-solid fa-earth-asia"></i> الخريطة والقياس
             </button>
             <button class="tab-btn" onclick="switchTab('corona-view', this)">
                 <i class="fa-solid fa-satellite-dish"></i> أرشيف كورونا
@@ -388,7 +388,7 @@
         <section id="map-view" class="view-section active">
             <div id="map"></div>
             <aside class="sidebar">
-                <div class="section-title">انتقال واستكشاف سريع — صبحا والأردن</div>
+                <div class="section-title">التقاط الإحداثيات والقياس الميداني</div>
 
                 <div class="quick-places">
                     <button class="place-chip" onclick="focusPlace(32.3267, 36.5011, 13, 'صبحا — البادية الشمالية')">
@@ -411,7 +411,7 @@
                 </div>
 
                 <div class="notice-box">
-                    انقر على أي مكان في الخريطة لالتقاط إحداثياته، أو استخدم قياس المسافة، وسجّل فقط القياسات والملاحظات الفعلية التي ترصدها.
+                    يعرض هذا القسم إحداثيات ومسافات حقيقية، مع نقاط مرجعية أردنية، ويحفظ القياسات والملاحظات الفعلية التي تدخلها أو تستوردها من ملف `GeoJSON` أو `CSV`.
                 </div>
 
                 <div class="btn-row">
@@ -435,7 +435,7 @@
                     </div>
                     <div class="form-group">
                         <label>اسم الموقع أو وصف النقطة</label>
-                        <input type="text" id="site-input" class="form-control" placeholder="مثال: نقطة استكشاف - صبحا" required>
+                        <input type="text" id="site-input" class="form-control" placeholder="مثال: نقطة رصد ميداني - صبحا" required>
                     </div>
                     <div class="form-group">
                         <label>قراءة حرارة مقاسة فعلياً (°C أو ΔT) — اختياري</label>
@@ -446,17 +446,17 @@
                         <textarea id="notes-input" class="form-control" rows="2" placeholder="اكتب ما تم رصده فعلياً..."></textarea>
                     </div>
                     <button type="submit" class="btn-primary">
-                        <i class="fa-solid fa-floppy-disk"></i> حفظ في السجل
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ في السجل الميداني
                     </button>
                 </form>
 
                 <div class="form-group" style="margin-top:12px;">
-                    <label>استيراد نقاط من ملف (GeoJSON أو CSV)</label>
+                    <label>استيراد نقاط حقيقية من ملف (GeoJSON أو CSV)</label>
                     <input type="file" id="data-file-input" class="form-control" accept=".geojson,.json,.csv" onchange="importDataFile(event)">
                 </div>
 
                 <button class="btn-outline" onclick="resetJordanSample()">
-                    <i class="fa-solid fa-rotate"></i> إعادة تحميل نقاط صبحا والأردن
+                    <i class="fa-solid fa-rotate"></i> استعادة نموذج مواقع الأردن الأولي
                 </button>
             </aside>
         </section>
@@ -479,7 +479,7 @@
                             <i class="fa-solid fa-arrow-up-left-from-square"></i> فتح موقع أطلس CORONA الأصلي (CAST)
                         </a>
                         <button class="btn-outline" onclick="switchTab('map-view', document.querySelector('.tab-btn'))">
-                            <i class="fa-solid fa-earth-asia"></i> الانتقال إلى خريطة صبحا والأردن
+                            <i class="fa-solid fa-earth-asia"></i> الانتقال إلى خريطة مواقع الأردن
                         </button>
                     </div>
                 </div>
@@ -489,9 +489,9 @@
         <section id="records-view" class="view-section">
             <div class="panel-page">
                 <div class="card">
-                    <h2>سجل الرصد — صبحا ومواقع الأردن المرجعية</h2>
+                    <h2>السجل الميداني ومواقع الأردن المرجعية</h2>
                     <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:10px;">
-                        يضم السجل نقطة صبحا ونقاطاً مرجعية حقيقية في الأردن بالإضافة إلى أي نقاط أو قياسات تضيفها أو تستوردها بنفسك، مع إمكانية التصدير بصيغة JSON.
+                        يضم السجل نقاطاً مرجعية حقيقية في الأردن بالإضافة إلى أي نقاط أو قياسات تضيفها أو تستوردها بنفسك، مع إمكانية التصدير بصيغة JSON.
                     </p>
                     <div class="btn-row" style="max-width:420px;">
                         <button class="btn-primary" onclick="exportRecordsJSON()">
@@ -555,13 +555,12 @@
     </div>
 
     <footer>
-        المالك الفكري الحصري: <strong>مطلق ثليج مطلق العون</strong> | خرائط تيا للمناطق الأثرية — صبحا
+        المالك الفكري الحصري: <strong>مطلق ثليج مطلق العون</strong> | خرائط تيا للمناطق الأثرية
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const STORAGE_KEY = 'tia_sabha_explore_records_v2';
-        const SABHA_CENTER = [32.3267, 36.5011];
+        const STORAGE_KEY = 'tia_jordan_real_records_v1';
         const JORDAN_SAMPLE_RECORDS = [
             {
                 id: 1001,
@@ -569,7 +568,7 @@
                 site: 'صبحا — البادية الشمالية (الأردن)',
                 temp: 'غير مُدخلة (بانتظار قياس ميداني)',
                 notes: 'نقطة مرجعية حقيقية في منطقة صبحا بمحافظة المفرق.',
-                createdAt: 'نموذج مرجعي — صبحا / الأردن'
+                createdAt: 'نموذج مرجعي — الأردن'
             },
             {
                 id: 1002,
@@ -597,7 +596,7 @@
             }
         ];
 
-        const map = L.map('map').setView(SABHA_CENTER, 12);
+        const map = L.map('map').setView([32.3267, 36.5011], 8);
 
         const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Esri Satellite'
@@ -722,9 +721,9 @@
 
         function resetJordanSample() {
             setRecords([...JORDAN_SAMPLE_RECORDS]);
-            map.setView(SABHA_CENTER, 12);
+            map.setView([32.3267, 36.5011], 8);
             renderRecords();
-            alert('تم تحميل نقاط صبحا ومواقع الأردن المرجعية على الخريطة.');
+            alert('تم تحميل نموذج المواقع الأردنية الحقيقية على الخريطة.');
         }
 
         function redrawSavedMarkers(records) {
@@ -862,7 +861,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'tia-sabha-jordan-records.json';
+            a.download = 'tia-jordan-records.json';
             a.click();
             URL.revokeObjectURL(url);
         }
