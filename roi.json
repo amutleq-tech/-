@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "owner": "مطلق ثليج مطلق العون",
+  "brand": "خرائط تيا للمناطق الأثرية",
+  "module": "السفاح لاستكشاف الفراغات — طبقات الشذوذ الحراري الفجري",
+  "repository": "amutleq-tech/alsaffah",
+  "layer": "dawn_proxy_lst_anomaly_roi",
+  "linked_corona_registry": "assets/corona-cast.json",
+  "verified_live_satellite": false,
+  "methodology_note": "قراءات مبدئية مرجعية لتهيئة التخزين المحلي والعمل دون اتصال؛ ليست قياسات أقمار صناعية مُعايرة لحظياً أو دليلاً للتنقيب.",
+  "records": [
+    {
+      "id": "sabha-n",
+      "name": "صبحا — شمال البادية",
+      "governorate": "المفرق",
+      "lat": 32.32,
+      "lon": 36.79,
+      "anomalyC": -2.4,
+      "anomalyZ": -2.1,
+      "level": "high",
+      "summary": "تباين رطوبة أو فراغات تحت سطحية/بازلت متشقق؛ يحتاج مقارنة بـ CORONA CAST."
+    },
+    {
+      "id": "mafraq-c",
+      "name": "المفرق — القطاع الأوسط",
+      "governorate": "المفرق",
+      "lat": 32.34,
+      "lon": 36.2,
+      "anomalyC": -1.8,
+      "anomalyZ": -1.6,
+      "level": "medium",
+      "summary": "تجانس نسبي مع جيوب تباين حراري محدودة."
+    },
+    {
+      "id": "badia-ne",
+      "name": "البادية الشمالية الشرقية",
+      "governorate": "المفرق",
+      "lat": 32.15,
+      "lon": 37.35,
+      "anomalyC": -2.7,
+      "anomalyZ": -2.4,
+      "level": "high",
+      "summary": "حرات بازلتية ومنشآت حجرية قديمة ذات سعة حرارية مختلفة."
+    },
+    {
+      "id": "petra-b",
+      "name": "البتراء — حوض الأثر",
+      "governorate": "معان",
+      "lat": 30.32,
+      "lon": 35.44,
+      "anomalyC": -3.1,
+      "anomalyZ": -2.7,
+      "level": "high",
+      "summary": "تباين صخور رملية وممرات/تجاويف منحوتة وظلال طوبوغرافية."
+    },
+    {
+      "id": "umm-el-jimal",
+      "name": "أم الجمال / محيطها",
+      "governorate": "المفرق",
+      "lat": 32.33,
+      "lon": 36.37,
+      "anomalyC": -2.0,
+      "anomalyZ": -1.8,
+      "level": "medium-high",
+      "summary": "كتل بازلتية وأساسات تاريخية؛ يُنصح بمطابقة الخرائط الطبوغرافية."
+    }
+  ]
+}
