@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "owner": "مطلق ثليج مطلق العون",
+  "brand": "خرائط تيا للمناطق الأثرية",
+  "module": "السفاح لاستكشاف الفراغات — سجل CORONA CAST",
+  "repository": "amutleq-tech/alsaffah",
+  "linked_thermal_roi": "assets/thermal-roi.json",
+  "source_url": "https://corona.cast.uark.edu/",
+  "verified_live_archive": false,
+  "archives": [
+    {
+      "id": "corona-cast",
+      "label": "CORONA Atlas of the Middle East (CAST)",
+      "url": "https://corona.cast.uark.edu/",
+      "region": "Jordan / Levant",
+      "notes": "أرشيف صور استطلاع تاريخية مرجعية للمقارنة الميدانية."
+    },
+    {
+      "id": "usgs-ee",
+      "label": "USGS EarthExplorer",
+      "url": "https://earthexplorer.usgs.gov/",
+      "region": "Global",
+      "notes": "منصة بحث وبيانات استشعار عن بُعد."
+    },
+    {
+      "id": "nasa-ecostress",
+      "label": "NASA ECOSTRESS",
+      "url": "https://ecostress.jpl.nasa.gov/",
+      "region": "Global",
+      "notes": "مرجع بيانات حرارية مدارية للمقارنة."
+    }
+  ],
+  "records": [
+    {
+      "id": "sabha-cast",
+      "roi_id": "sabha-n",
+      "title": "صبحا — شمال البادية",
+      "governorate": "المفرق",
+      "lat": 32.32,
+      "lon": 36.79,
+      "status": "reference_pending_verification"
+    },
+    {
+      "id": "mafraq-cast",
+      "roi_id": "mafraq-c",
+      "title": "المفرق — القطاع الأوسط",
+      "governorate": "المفرق",
+      "lat": 32.34,
+      "lon": 36.2,
+      "status": "reference_pending_verification"
+    },
+    {
+      "id": "badia-ne-cast",
+      "roi_id": "badia-ne",
+      "title": "البادية الشمالية الشرقية",
+      "governorate": "المفرق",
+      "lat": 32.15,
+      "lon": 37.35,
+      "status": "reference_pending_verification"
+    },
+    {
+      "id": "petra-cast",
+      "roi_id": "petra-b",
+      "title": "البتراء — حوض الأثر",
+      "governorate": "معان",
+      "lat": 30.32,
+      "lon": 35.44,
+      "status": "reference_pending_verification"
+    },
+    {
+      "id": "umm-el-jimal-cast",
+      "roi_id": "umm-el-jimal",
+      "title": "أم الجمال / محيطها",
+      "governorate": "المفرق",
+      "lat": 32.33,
+      "lon": 36.37,
+      "status": "reference_pending_verification"
+    }
+  ]
+}
