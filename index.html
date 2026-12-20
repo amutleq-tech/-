@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>خرائط تيا للمناطق الأثرية | TIA MAPS</title>
+    <meta name="description" content="خرائط تيا للمناطق الأثرية وسجل الرصد الجغرافي الميداني.">
+    <meta name="theme-color" content="#090608">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -124,6 +130,40 @@
             height: 100%;
             z-index: 1;
             background: #120d10;
+        }
+
+        .map-fallback {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background:
+                linear-gradient(rgba(212, 163, 115, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(212, 163, 115, 0.08) 1px, transparent 1px),
+                #120d10;
+            background-size: 40px 40px;
+            z-index: 2;
+        }
+
+        .map-fallback[hidden] {
+            display: none;
+        }
+
+        .map-fallback-card {
+            max-width: 430px;
+            padding: 20px;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: var(--glass-bg);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .map-fallback-card strong {
+            display: block;
+            color: var(--rose-gold-bright);
+            margin-bottom: 6px;
         }
 
         .sidebar {
@@ -381,12 +421,21 @@
             <button class="tab-btn" onclick="switchTab('sources-view', this)">
                 <i class="fa-solid fa-book"></i> المصادر العلمية
             </button>
+            <button class="tab-btn install-btn" id="install-app" type="button" hidden>
+                <i class="fa-solid fa-download"></i> تثبيت التطبيق
+            </button>
         </div>
     </header>
 
     <div class="main-content">
         <section id="map-view" class="view-section active">
             <div id="map"></div>
+            <div id="map-fallback" class="map-fallback" hidden>
+                <div class="map-fallback-card">
+                    <strong><i class="fa-solid fa-map"></i> الخريطة غير متاحة حاليًا</strong>
+                    تعذر تحميل مكتبة الخرائط. يمكنك اختيار موقع من الأزرار أو إدخال الإحداثيات يدويًا وحفظ السجلات واستيرادها وتصديرها كالمعتاد.
+                </div>
+            </div>
             <aside class="sidebar">
                 <div class="section-title">التقاط الإحداثيات والقياس الميداني</div>
 
@@ -596,24 +645,31 @@
             }
         ];
 
-        const map = L.map('map').setView([32.3267, 36.5011], 8);
-
-        const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            attribution: 'Esri Satellite'
-        });
-
-        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: 'OpenStreetMap'
-        });
-
-        let activeBaseLayer = satLayer.addTo(map);
-        satLayer.on('tileerror', function() {
-            if (activeBaseLayer === satLayer) {
-                setBaseLayer('osm');
-            }
-        });
+        const hasLeaflet = typeof L !== 'undefined';
+        let map = null;
+        let satLayer = null;
+        let osmLayer = null;
+        let activeBaseLayer = null;
+        if (hasLeaflet) {
+            map = L.map('map').setView([32.3267, 36.5011], 8);
+            satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Esri Satellite'
+            });
+            osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: 'OpenStreetMap'
+            });
+            activeBaseLayer = satLayer.addTo(map);
+            satLayer.on('tileerror', function() {
+                if (activeBaseLayer === satLayer) {
+                    setBaseLayer('osm');
+                }
+            });
+        } else {
+            document.getElementById('map-fallback').hidden = false;
+        }
 
         function setBaseLayer(type) {
+            if (!map) return;
             if (activeBaseLayer) map.removeLayer(activeBaseLayer);
             if (type === 'osm') {
                 activeBaseLayer = osmLayer.addTo(map);
@@ -628,25 +684,27 @@
 
         function focusPlace(lat, lng, zoom, label) {
             switchTab('map-view', document.querySelector('.tab-btn'));
-            map.setView([lat, lng], zoom);
+            if (map) map.setView([lat, lng], zoom);
             document.getElementById('coords-input').value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-            if (activeMarker) map.removeLayer(activeMarker);
-            activeMarker = L.marker([lat, lng]).addTo(map)
-                .bindPopup(`<strong>${escapeHtml(label)}</strong><br>${lat.toFixed(5)}, ${lng.toFixed(5)}`).openPopup();
+            if (map) {
+                if (activeMarker) map.removeLayer(activeMarker);
+                activeMarker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup(`<strong>${escapeHtml(label)}</strong><br>${lat.toFixed(5)}, ${lng.toFixed(5)}`).openPopup();
+            }
         }
 
         let currentMode = 'pin';
         let activeMarker = null;
         let measurePts = [];
         let measurePolyline = null;
-        let savedMarkersLayer = L.layerGroup().addTo(map);
+        let savedMarkersLayer = map ? L.layerGroup().addTo(map) : null;
 
         function switchTab(tabId, btn) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             if (btn) btn.classList.add('active');
-            if (tabId === 'map-view') {
+            if (tabId === 'map-view' && map) {
                 setTimeout(() => map.invalidateSize(), 120);
             }
             if (tabId === 'records-view') {
@@ -671,7 +729,7 @@
             box.textContent = '';
         }
 
-        map.on('click', function(e) {
+        if (map) map.on('click', function(e) {
             const lat = e.latlng.lat.toFixed(5);
             const lng = e.latlng.lng.toFixed(5);
 
@@ -727,6 +785,7 @@
         }
 
         function redrawSavedMarkers(records) {
+            if (!savedMarkersLayer) return;
             savedMarkersLayer.clearLayers();
             records.forEach(rec => {
                 const parts = (rec.coords || '').split(',').map(s => parseFloat(s.trim()));
@@ -753,6 +812,11 @@
             const site = document.getElementById('site-input').value.trim();
             const temp = document.getElementById('temp-input').value.trim();
             const notes = document.getElementById('notes-input').value.trim();
+            const [lat, lng] = coords.split(',').map(value => Number(value.trim()));
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+                alert('أدخل إحداثيات صحيحة بصيغة خط العرض، خط الطول ضمن النطاق الجغرافي.');
+                return;
+            }
 
             const records = getRecords();
             records.unshift({
@@ -787,7 +851,7 @@
                         if (g.type === 'Point' && coordsArr && coordsArr.length >= 2) {
                             const lng = Number(coordsArr[0]);
                             const lat = Number(coordsArr[1]);
-                            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                            if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
                                 const props = f.properties || {};
                                 imported.push({
                                     id: Date.now() + idx,
@@ -806,7 +870,7 @@
                         const cols = line.split(',').map(c => c.trim());
                         const lat = parseFloat(cols[0]);
                         const lng = parseFloat(cols[1]);
-                        if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                        if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
                             imported.push({
                                 id: Date.now() + idx,
                                 coords: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
@@ -879,6 +943,10 @@
                 alert('يرجى إدخال نص أو بيانات أولاً.');
                 return;
             }
+            if (!window.crypto || !window.crypto.subtle) {
+                alert('توليد SHA-256 يتطلب اتصالًا آمنًا (HTTPS) أو تشغيل التطبيق على localhost.');
+                return;
+            }
             const timestamp = new Date().toISOString();
             const canonicalPayload = `Owner: مطلق ثليج مطلق العون | Timestamp: ${timestamp} | Data: ${text}`;
             const buf = new TextEncoder().encode(canonicalPayload);
@@ -898,13 +966,40 @@
                 .replace(/"/g, '&quot;');
         }
 
+        let installPrompt = null;
+        const installButton = document.getElementById('install-app');
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            installPrompt = event;
+            installButton.hidden = false;
+        });
+        installButton.addEventListener('click', async () => {
+            if (!installPrompt) return;
+            try {
+                await installPrompt.prompt();
+                await installPrompt.userChoice;
+            } catch (error) {
+                console.error('تعذر إكمال تثبيت التطبيق:', error);
+                alert('تعذر بدء التثبيت. جرّب قائمة المتصفح لإضافة التطبيق إلى الشاشة الرئيسية.');
+            } finally {
+                installPrompt = null;
+                installButton.hidden = true;
+            }
+        });
+        window.addEventListener('appinstalled', () => {
+            installPrompt = null;
+            installButton.hidden = true;
+        });
+
         setRecords(getRecords());
-        setTimeout(() => map.invalidateSize(), 150);
+        if (map) setTimeout(() => map.invalidateSize(), 150);
     </script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch((error) => {
+        console.error('تعذر تفعيل وضع العمل دون اتصال:', error);
+      });
     });
   }
 </script>
