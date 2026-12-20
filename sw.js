@@ -4,7 +4,7 @@
  * المستودع: amutleq-tech/alsaffah
  */
 
-const CACHE_NAME = 'tia-maps-offline-v4';
+const CACHE_NAME = 'tia-maps-offline-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

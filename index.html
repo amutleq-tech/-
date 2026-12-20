@@ -249,6 +249,11 @@
             border-color: var(--rose-gold);
         }
 
+        .btn-tool:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
         .form-group {
             margin-bottom: 9px;
         }
@@ -459,6 +464,15 @@
                     <button class="btn-tool" id="layer-osm" onclick="setBaseLayer('osm')">خريطة تفصيلية</button>
                 </div>
 
+                <div class="btn-row">
+                    <button class="btn-tool" id="thermal-layer-toggle" type="button" onclick="toggleThermalLayer()" disabled>
+                        <i class="fa-solid fa-fire"></i> عرض الطبقة الحرارية
+                    </button>
+                </div>
+                <div id="thermal-layer-status" class="notice-box" role="status" aria-live="polite">
+                    تُحمّل بيانات الطبقة الحرارية المرجعية...
+                </div>
+
                 <div class="notice-box">
                     يعرض هذا القسم إحداثيات ومسافات حقيقية، مع نقاط مرجعية أردنية، ويحفظ القياسات والملاحظات الفعلية التي تدخلها أو تستوردها من ملف `GeoJSON` أو `CSV`.
                 </div>
@@ -608,6 +622,7 @@
     </footer>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
     <script>
         const STORAGE_KEY = 'tia_jordan_real_records_v1';
         const JORDAN_SAMPLE_RECORDS = [
@@ -698,6 +713,105 @@
         let measurePts = [];
         let measurePolyline = null;
         let savedMarkersLayer = map ? L.layerGroup().addTo(map) : null;
+        let thermalOverlay = null;
+        let thermalLayerEnabled = false;
+        const thermalLayerToggle = document.getElementById('thermal-layer-toggle');
+        const thermalLayerStatus = document.getElementById('thermal-layer-status');
+
+        function createThermalLayer(records) {
+            const points = records
+                .filter(record =>
+                    Number.isFinite(Number(record.lat)) &&
+                    Number.isFinite(Number(record.lon)) &&
+                    Number(record.lat) >= -90 && Number(record.lat) <= 90 &&
+                    Number(record.lon) >= -180 && Number(record.lon) <= 180
+                )
+                .map(record => {
+                    const anomaly = Number.isFinite(Number(record.anomalyZ))
+                        ? Math.abs(Number(record.anomalyZ))
+                        : Math.abs(Number(record.anomalyC));
+                    const intensity = Math.max(0.15, Math.min(anomaly / 3, 1));
+                    return { record, lat: Number(record.lat), lon: Number(record.lon), intensity };
+                })
+                .filter(point => Number.isFinite(point.intensity));
+
+            if (!points.length) {
+                throw new Error('No valid thermal reference points were found.');
+            }
+
+            const heatPoints = points.map(({ lat, lon, intensity }) => [lat, lon, intensity]);
+            if (typeof L.heatLayer === 'function') {
+                return {
+                    layer: L.heatLayer(heatPoints, {
+                        radius: 32,
+                        blur: 22,
+                        maxZoom: 17,
+                        minOpacity: 0.25,
+                        gradient: { 0.2: '#00f0ff', 0.55: '#f6c344', 1: '#ef4444' }
+                    }),
+                    count: points.length
+                };
+            }
+
+            const fallbackLayer = L.layerGroup();
+            points.forEach(({ record, lat, lon, intensity }) => {
+                L.circleMarker([lat, lon], {
+                    radius: 24,
+                    stroke: false,
+                    fillColor: intensity >= 0.75 ? '#ef4444' : intensity >= 0.45 ? '#f6c344' : '#00f0ff',
+                    fillOpacity: 0.2 + intensity * 0.3
+                })
+                    .bindPopup(
+                        `<strong>${escapeHtml(record.name || 'نقطة مرجعية')}</strong><br>` +
+                        `الشذوذ المرجعي: ${escapeHtml(record.anomalyC ?? 'غير متاح')} °C<br>` +
+                        `درجة Z المرجعية: ${escapeHtml(record.anomalyZ ?? 'غير متاح')}<br>` +
+                        '<small>بيانات أولية غير متحققة وليست قياسًا فضائيًا مباشرًا.</small>'
+                    )
+                    .addTo(fallbackLayer);
+            });
+            return { layer: fallbackLayer, count: points.length };
+        }
+
+        function toggleThermalLayer() {
+            if (!map || !thermalOverlay) return;
+            if (thermalLayerEnabled) {
+                map.removeLayer(thermalOverlay);
+                thermalLayerEnabled = false;
+                thermalLayerToggle.classList.remove('active');
+                thermalLayerToggle.setAttribute('aria-pressed', 'false');
+                thermalLayerToggle.innerHTML = '<i class="fa-solid fa-fire"></i> عرض الطبقة الحرارية';
+            } else {
+                thermalOverlay.addTo(map);
+                thermalLayerEnabled = true;
+                thermalLayerToggle.classList.add('active');
+                thermalLayerToggle.setAttribute('aria-pressed', 'true');
+                thermalLayerToggle.innerHTML = '<i class="fa-solid fa-fire"></i> إخفاء الطبقة الحرارية';
+            }
+        }
+
+        if (map) {
+            fetch('./assets/thermal-roi.json')
+                .then(response => {
+                    if (!response.ok) throw new Error(`Thermal data request failed: ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    if (!Array.isArray(data.records)) {
+                        throw new Error('Thermal data does not contain a records array.');
+                    }
+                    const { layer, count } = createThermalLayer(data.records);
+                    thermalOverlay = layer;
+                    thermalLayerToggle.disabled = false;
+                    thermalLayerStatus.textContent =
+                        `تم تحميل ${count} نقاط مرجعية أولية. هذه البيانات ليست قياسات أقمار صناعية مؤكدة ولا دليلًا للتنقيب.`;
+                })
+                .catch(error => {
+                    thermalLayerStatus.textContent = 'تعذر تحميل بيانات الطبقة الحرارية. تحقق من اتصالك ثم أعد تحميل الصفحة.';
+                    console.error('تعذر تحميل بيانات الطبقة الحرارية:', error);
+                });
+        } else {
+            thermalLayerStatus.textContent = 'الخريطة غير متاحة؛ لا يمكن عرض الطبقة الحرارية دون تحميل مكتبة الخرائط.';
+        }
 
         function switchTab(tabId, btn) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
