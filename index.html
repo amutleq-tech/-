@@ -1118,4 +1118,59 @@
   }
 </script>
 </body>
+<!-- أزرار التحكم داخل واجهة تطبيق تيا -->
+<div class="tia-layers-control" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+  <button id="toggleCoronaBtn" class="tia-btn">🗺️ تفعيل/إخفاء صور CORONA التاريخية</button>
+  
+  <label style="color:#e2c290; font-size:13px;">
+    شفافية CORONA للمقارنة: 
+    <input type="range" id="coronaOpacity" min="0" max="1" step="0.1" value="0.7" style="width:100%;">
+  </label>
+
+  <button id="toggleThermalBtn" class="tia-btn">🔥 إظهار/إخفاء الشذوذ الحراري (GEE)</button>
+</div>
+
+<script>
+  // 1. تعريف طبقة CORONA (مرتبطة بالخريطة الحالية 'map' في Leaflet)
+  var coronaLayer = L.tileLayer('https://corona.cast.uark.edu/tiles/corona/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    opacity: 0.7,
+    attribution: 'CORONA @ CAST'
+  });
+
+  // 2. تعريف طبقة الشذوذ الحراري من Google Earth Engine
+  // استبدل الرابط أدناه بالرابط الذي طُبع لك في Console من الخطوة السابقة
+  var geeTileUrl = 'هنا_رابط_TILE_URL_من_EARTH_ENGINE';
+  var thermalAnomalyLayer = L.tileLayer(geeTileUrl, {
+    maxZoom: 18,
+    opacity: 0.8
+  });
+
+  // 3. التحكم في زر CORONA
+  var isCoronaOn = false;
+  document.getElementById('toggleCoronaBtn').addEventListener('click', function() {
+    if (isCoronaOn) {
+      map.removeLayer(coronaLayer);
+    } else {
+      coronaLayer.addTo(map);
+    }
+    isCoronaOn = !isCoronaOn;
+  });
+
+  // 4. التحكم في شريط الشفافية لمقارنة المعالم الأثرية بين القديم والحديث
+  document.getElementById('coronaOpacity').addEventListener('input', function(e) {
+    coronaLayer.setOpacity(e.target.value);
+  });
+
+  // 5. التحكم في زر الشذوذ الحراري
+  var isThermalOn = false;
+  document.getElementById('toggleThermalBtn').addEventListener('click', function() {
+    if (isThermalOn) {
+      map.removeLayer(thermalAnomalyLayer);
+    } else {
+      thermalAnomalyLayer.addTo(map);
+    }
+    isThermalOn = !isThermalOn;
+  });
+</script>
 </html>
